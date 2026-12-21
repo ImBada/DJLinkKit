@@ -34,6 +34,9 @@ public enum KeyOrder: Equatable, Sendable { case musical, alphabetical }
     func new_link_history() -> UInt32?
     func add_to_history(_ history: UInt32, _ track: UInt32) -> Bool
     func remove_from_history(_ history: UInt32, _ track: UInt32) -> Bool
+    /// 곡 경로(플레이어가 보는 이름)를 이 Mac에서 읽을 파일. 원본에 없는 입구다(PLAN §9).
+    /// 다르면 NFS는 그 파일 하나만 보는 이름으로 등록하고, 곡 크기도 그 파일에서 잰다. 파일 생성 시각은 보이는 경로로 잰다
+    func host_file(_ path: String) -> String
 }
 extension Source {
     public func key_notation() -> KeyNotation { .alphanumeric }
@@ -56,6 +59,7 @@ extension Source {
     public func new_link_history() -> UInt32? { nil }
     public func add_to_history(_ history: UInt32, _ track: UInt32) -> Bool { false }
     public func remove_from_history(_ history: UInt32, _ track: UInt32) -> Bool { false }
+    public func host_file(_ path: String) -> String { path }
 }
 @DJLinkActor public final class Played {
     private var tracks: Set<UInt32> = []
@@ -553,7 +557,7 @@ private let ARTWORK_CACHE_BYTES = 32 * 1024 * 1024
         if let declared = details?.file_size, declared > 0 {
             size = declared
         } else {
-            size = catalogMetadata(path).map { UInt64(max($0.st_size, 0)) } ?? 0
+            size = catalogMetadata(source.host_file(path)).map { UInt64(max($0.st_size, 0)) } ?? 0
         }
         guard let item = track_row(id, nil) else { return nil }
         return DJLinkExportDBServer.TrackDetails(

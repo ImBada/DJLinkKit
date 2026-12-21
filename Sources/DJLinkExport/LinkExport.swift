@@ -194,7 +194,7 @@ public struct Snapshot: Equatable, Sendable {
         let files: DJLinkExportNFS.Net.Bound
         do {
             files = try await DJLinkExportNFS.Net.Bound.start(
-                Files.exports(library), listen_on, ports.portmap, ports.mount, ports.nfs,
+                Files.exports(library, host_file: { source.host_file($0) }), listen_on, ports.portmap, ports.mount, ports.nfs,
                 loopback ? nil : "\(interface.address)/\(interface.netmask)", number, socketFactory: socketFactory,
                 clock: clock, interfaceProvider: interfaceProvider)
         } catch {
