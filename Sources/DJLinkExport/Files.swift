@@ -6,7 +6,8 @@ import DJLinkExportNFS
 import DJLinkKit
 
 public enum Files {
-    @DJLinkActor public static func exports(_ library: Library) -> Exports {
+    /// - Parameter host_file: 곡 경로를 이 Mac에서 읽을 파일(`Source.host_file`). 원본에 없는 입구다(PLAN §9)
+    @DJLinkActor public static func exports(_ library: Library, host_file: (String) -> String = { $0 }) -> Exports {
         let exports = Exports.new()
         var trees: [Vfs] = []
         for row in 0..<library.len() {
@@ -19,7 +20,11 @@ public enum Files {
                 tree = Vfs.new(export)
                 trees.append(tree)
             }
-            if let (folder, host) = root_of(path, relative) {
+            let file = host_file(path)
+            if file != path {
+                // 보이는 이름과 이 Mac 파일이 다르면 그 파일 하나만 등록한다. 그 파일의 폴더는 열지 않는다
+                tree.add_file_unsized(relative, file)
+            } else if let (folder, host) = root_of(path, relative) {
                 tree.allow_folder(folder, host)
                 tree.allow_track(path)
             } else {
